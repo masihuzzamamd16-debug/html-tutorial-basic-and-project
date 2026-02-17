@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    import React, { useEffect, useRef, useState } from 'react';
+import * as THREE from 'three';
+
+export default function WebDev3D() {
+  const mountRef = useRef(null);
+  const [selectedSection, setSelectedSection] = useState('hero');
+  const sceneRef = useRef(null);
+  const cameraRef = useRef(null);
+  const rendererRef = useRef(null);
+  const objectsRef = useRef([]);
+
+  useEffect(() => {
+    if (!mountRef.current) return;
+
+    // Scene setup
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0a0a0a);
+    sceneRef.current = scene;
+
+    // Camera
+    const camera = new THREE.PerspectiveCamera(
+      75,
+      mountRef.current.clientWidth / mountRef.current.clientHeight,
+      0.1,
+      1000
+    );
+    camera.position.z = 5;
+    cameraRef.current = camera;
+
+    // Renderer
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(mountRef.current.clientWidth, mountRef.current.clientHeight);
+    mountRef.current.appendChild(renderer.domElement);
+    rendererRef.current = renderer;
+
+    // Lighting
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+    scene.add(ambientLight);
+
+    const pointLight1 = new THREE.PointLight(0x00ffff, 1);
+    pointLight1.position.set(5, 5, 5);
+    scene.add(pointLight1);
+
+    const pointLight2 = new THREE.PointLight(0xff00ff, 1);
+    pointLight2.position.set(-5, -5, 5);
+    scene.add(pointLight2);
+
+    // Create 3D objects
+    const createObjects = () => {
+      // Hero cube
+      const cubeGeometry = new THREE.BoxGeometry(1.5, 1.5, 1.5);
+      const cubeMaterial = new THREE.MeshPhongMaterial({ 
+        color: 0x00ffff,
+        wireframe: false,
+        transparent: true,
+        opacity: 0.8
+      });
+      const cube = new THREE.Mesh(cubeGeometry, cubeMaterial);
+      cube.position.set(-2, 1, 0);
+      scene.add(cube);
+
+      // About sphere
+      const sphereGeometry = new THREE.SphereGeometry(0.8, 32, 32);
+      const sphereMaterial = new THREE.MeshPhongMaterial({ 
+        color: 0xff00ff,
+        wireframe: false,
+        transparent: true,
+        opacity: 0.8
+      });
+      const sphere = new THREE.Mesh(sphereGeometry, sphereMaterial);
+      sphere.position.set(2, 1, 0);
+      scene.add(sphere);
+
+      // Services torus
+      const torusGeometry = new THREE.TorusGeometry(0.7, 0.3, 16, 100);
+      const torusMaterial = new THREE.MeshPhongMaterial({ 
+        color: 0xffff00,
+        wireframe: false,
+        transparent: true,
+        opacity: 0.8
+      });
+      const torus = new THREE.Mesh(torusGeometry, torusMaterial);
+      torus.position.set(0, -1.5, 0);
+      scene.add(torus);
+
+      // Particles
+      const particlesGeometry = new THREE.BufferGeometry();
+      const particlesCount = 1000;
+      const posArray = new Float32Array(particlesCount * 3);
+
+      for (let i = 0; i < particlesCount * 3; i++) {
+        posArray[i] = (Math.random() - 0.5) * 10;
+      }
+
+      particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+      const particlesMaterial = new THREE.PointsMaterial({
+        size: 0.02,
+        color: 0xffffff,
+        transparent: true,
+        opacity: 0.6
+      });
+      const particles = new THREE.Points(particlesGeometry, particlesMaterial);
+      scene.add(particles);
+
+      objectsRef.current = [cube, sphere, torus, particles];
+    };
+
+    createObjects();
+
+    // Animation
+    let animationId;
+    const animate = () => {
+      animationId = requestAnimationFrame(animate);
+
+      const [cube, sphere, torus, particles] = objectsRef.current;
+
+      if (cube) {
+        cube.rotation.x += 0.01;
+        cube.rotation.y += 0.01;
+      }
+
+      if (sphere) {
+        sphere.rotation.x += 0.005;
+        sphere.rotation.y += 0.01;
+      }
+
+      if (torus) {
+        torus.rotation.x += 0.01;
+        torus.rotation.y += 0.005;
+      }
+
+      if (particles) {
+        particles.rotation.y += 0.001;
+      }
+
+      renderer.render(scene, camera);
+    };
+
+    animate();
+
+    // Handle resize
+    const handleResize = () => {
+      if (!mountRef.current) return;
+      camera.aspect = mountRef.current.clientWidth / mountRef.current.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(mountRef.current.clientWidth, mountRef.current.clientHeight);
+    };
+
+    window.addEventListener('resize', handleResize);
+
+    // Cleanup
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      cancelAnimationFrame(animationId);
+      if (mountRef.current && renderer.domElement) {
+        mountRef.current.removeChild(renderer.domElement);
+      }
+      renderer.dispose();
+    };
+  }, []);
+
+  const sections = [
+    { id: 'hero', name: 'Hero Section', color: 'bg-cyan-500' },
+    { id: 'about', name: 'About Section', color: 'bg-purple-500' },
+    { id: 'services', name: 'Services Section', color: 'bg-yellow-500' },
+    { id: 'contact', name: 'Contact Section', color: 'bg-green-500' }
+  ];
+
+  return (
+    <div className="w-full h-screen bg-gray-900 flex">
+      {/* Sidebar */}
+      <div className="w-64 bg-gray-800 p-6 overflow-y-auto">
+        <h1 className="text-2xl font-bold text-white mb-6">3D Web Builder</h1>
+        
+        <div className="space-y-4">
+          <div>
+            <h2 className="text-sm font-semibold text-gray-400 mb-3">SECTIONS</h2>
+            {sections.map(section => (
+              <button
+                key={section.id}
+                onClick={() => setSelectedSection(section.id)}
+                className={`w-full text-left px-4 py-3 rounded-lg mb-2 transition-all ${
+                  selectedSection === section.id
+                    ? 'bg-blue-600 text-white'
+                    : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <div className={`w-3 h-3 rounded-full ${section.color}`}></div>
+                  <span className="text-sm">{section.name}</span>
+                </div>
+              </button>
+            ))}
+          </div>
+
+          <div className="pt-4 border-t border-gray-700">
+            <h2 className="text-sm font-semibold text-gray-400 mb-3">COMPONENTS</h2>
+            <div className="space-y-2">
+              <div className="px-4 py-2 bg-gray-700 rounded text-gray-300 text-sm">
+                🎨 Colors
+              </div>
+              <div className="px-4 py-2 bg-gray-700 rounded text-gray-300 text-sm">
+                📝 Typography
+              </div>
+              <div className="px-4 py-2 bg-gray-700 rounded text-gray-300 text-sm">
+                🖼️ Images
+              </div>
+              <div className="px-4 py-2 bg-gray-700 rounded text-gray-300 text-sm">
+                🔘 Buttons
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Main canvas */}
+      <div className="flex-1 relative">
+        <div ref={mountRef} className="w-full h-full" />
+        
+        {/* Overlay info */}
+        <div className="absolute top-6 left-6 bg-black bg-opacity-70 px-6 py-4 rounded-lg backdrop-blur-sm">
+          <h2 className="text-xl font-bold text-white mb-2">
+            {sections.find(s => s.id === selectedSection)?.name}
+          </h2>
+          <p className="text-gray-300 text-sm">
+            3D animated web development showcase
+          </p>
+        </div>
+
+        {/* Controls */}
+        <div className="absolute bottom-6 right-6 flex gap-3">
+          <button className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors">
+            Export Code
+          </button>
+          <button className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-medium transition-colors">
+            Preview
+          </button>
+        </div>
+
+        {/* Stats */}
+        <div className="absolute top-6 right-6 bg-black bg-opacity-70 px-4 py-3 rounded-lg backdrop-blur-sm">
+          <div className="text-green-400 text-xs font-mono">
+            FPS: 60 | Objects: 3 | Particles: 1000
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+</body>
+</html>

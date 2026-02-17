@@ -1,0 +1,168 @@
+<html lang="en"><head>
+    <meta charset="UTF-8">
+    <title>Gallery - Aditi Jii</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&amp;family=Segoe+UI:wght@400;700&amp;display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            text-align: center;
+            padding: 40px;
+        }
+        h1 {
+            font-family: 'Dancing Script', cursive;
+            color: #d7263d;
+            font-size: 3em;
+            margin-top: 30px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .heart { font-size: 2.5em; color: #d7263d; margin: 20px 0; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="construction-bar">This website is under construction. More features available soon.</div>
+        <div class="header-content">
+            <h1 class="header-title">Aditi Jii</h1>
+            <nav class="header-nav">
+                <a href="home.html" class="nav-btn">Home</a>
+                <a href="about.html" class="nav-btn">About</a>
+                <a href="gallery.html" class="nav-btn">Gallery</a>
+                <a href="player.html" class="nav-btn">Player</a>
+                <a href="games.html" class="nav-btn">Games</a>
+                <a href="contact.html" class="nav-btn">Contact</a>
+                <a href="memories.html" class="nav-btn">Memories</a>
+                <a href="instagram.html" class="nav-btn">Instagram</a>
+            </nav>
+        </div>
+    </header>
+    <img class="bg-image" src="image/aditi.jpg" alt="Background image">
+    <div class="overlay"></div>
+    <div class="main-content">
+        <div class="heart">❤️</div>
+        <h1>Gallery</h1>
+
+        <!-- Photos -->
+        <div class="media-section">
+            <h2>Photos</h2>
+            <div id="photo-gallery" class="gallery-grid"><div class="image-container"><img src="images/1000030970.jpg" alt="1000030970.jpg" class="gallery-item"></div><div class="image-container"><img src="images/1650286977176.jpg" alt="1650286977176.jpg" class="gallery-item"></div><div class="image-container"><img src="images/1665725105317.jpg" alt="1665725105317.jpg" class="gallery-item"></div><div class="image-container"><img src="images/IMG_20230715_125223.jpg" alt="IMG_20230715_125223.jpg" class="gallery-item"></div><div class="image-container"><img src="images/IMG-20230703-WA0015%20(1).jpg" alt="IMG-20230703-WA0015 (1).jpg" class="gallery-item"></div><div class="image-container"><img src="images/IMG-20230703-WA0015%20(2).jpg" alt="IMG-20230703-WA0015 (2).jpg" class="gallery-item"></div><div class="image-container"><img src="images/IMG-20230703-WA0015.jpg" alt="IMG-20230703-WA0015.jpg" class="gallery-item"></div><div class="image-container"><img src="images/Screenshot_20210224-191409_WhatsApp.jpg" alt="Screenshot_20210224-191409_WhatsApp.jpg" class="gallery-item"></div><div class="image-container"><img src="images/Screenshot_20210407-133110_WhatsApp.jpg" alt="Screenshot_20210407-133110_WhatsApp.jpg" class="gallery-item"></div><div class="image-container"><img src="images/Screenshot_20210418-034051_WhatsApp.jpg" alt="Screenshot_20210418-034051_WhatsApp.jpg" class="gallery-item"></div></div>
+        </div>
+
+        <!-- Videos -->
+        <div class="media-section">
+            <h2>Videos</h2>
+            <div id="video-gallery" class="gallery-grid"><div class="video-container"><video src="videos/917462026363_status_c0e60a92e1c943eca55dfa455eae1447.mp4" controls="" class="gallery-item" preload="metadata"></video></div></div>
+        </div>
+
+        <!-- Audio -->
+        <div class="media-section">
+            <h2>Audio</h2>
+            <p>Click on any audio file to open it in my Custom media player.</p>
+            <div id="audio-gallery" class="gallery-list"><div class="audio-container"><div class="audio-label" style="cursor: pointer;">(91)_20220921200549</div><audio src="audio/(91)_20220921200549.mp3" controls="" class="gallery-item audio" preload="metadata"></audio></div></div>
+        </div>
+
+        <div class="heart">🌹</div>
+    </div>
+
+    <footer>
+        <p>Developed by <strong>Sohail Thekedar</strong> |
+            Developer Address: <strong>अनन्त गगन</strong> |
+            <a href="mailto:shaikhsuhailanwar@gmail.com" class="footer-link">Contact Developer</a></p>
+    </footer>
+
+    <script>
+        // Load media from directories
+        async function loadMedia(directory, galleryId, type) {
+            const gallery = document.getElementById(galleryId);
+            gallery.innerHTML = '';
+
+            try {
+                // List of actual media files
+                const mediaFiles = {
+                    images: [
+                        '1000030970.jpg',
+                        '1650286977176.jpg',
+                        '1665725105317.jpg',
+                        'IMG_20230715_125223.jpg',
+                        'IMG-20230703-WA0015 (1).jpg',
+                        'IMG-20230703-WA0015 (2).jpg',
+                        'IMG-20230703-WA0015.jpg',
+                        'Screenshot_20210224-191409_WhatsApp.jpg',
+                        'Screenshot_20210407-133110_WhatsApp.jpg',
+                        'Screenshot_20210418-034051_WhatsApp.jpg'
+                    ],
+                    videos: [
+                        '917462026363_status_c0e60a92e1c943eca55dfa455eae1447.mp4'
+                    ],
+                    audio: [
+                        '(91)_20220921200549.mp3'
+                    ]
+                };
+
+                const files = mediaFiles[directory.replace('/', '')] || [];
+
+                files.forEach(file => {
+                    let element;
+                    const encodedFile = encodeURIComponent(file);
+                    if (type === 'image') {
+                        const container = document.createElement('div');
+                        container.className = 'image-container';
+                        element = document.createElement('img');
+                        element.src = `${directory}${encodedFile}`;
+                        element.alt = file;
+                        element.className = 'gallery-item';
+                        element.onclick = () => window.open(`${directory}${encodedFile}`, '_blank');
+                        container.appendChild(element);
+                        gallery.appendChild(container);
+                    } else if (type === 'video') {
+                        const container = document.createElement('div');
+                        container.className = 'video-container';
+                        element = document.createElement('video');
+                        element.src = `${directory}${encodedFile}`;
+                        element.controls = true;
+                        element.className = 'gallery-item';
+                        element.preload = 'metadata';
+                        container.appendChild(element);
+                        gallery.appendChild(container);
+                    } else if (type === 'audio') {
+                        const container = document.createElement('div');
+                        container.className = 'audio-container';
+
+                        const label = document.createElement('div');
+                        label.className = 'audio-label';
+                        label.textContent = file.replace('.mp3', '').replace('.wav', '').replace('.ogg', '');
+                        label.style.cursor = 'pointer';
+                        label.onclick = () => window.open('player.html', '_blank');
+
+                        element = document.createElement('audio');
+                        element.src = `${directory}${encodedFile}`;
+                        element.controls = true;
+                        element.className = 'gallery-item audio';
+                        element.preload = 'metadata';
+
+                        container.appendChild(label);
+                        container.appendChild(element);
+                        gallery.appendChild(container);
+                    }
+                });
+
+                // Add a message if no media found
+                if (gallery.children.length === 0) {
+                    gallery.innerHTML = '<p>No media files found in this directory.</p>';
+                }
+            } catch (error) {
+                console.error('Error loading media:', error);
+                gallery.innerHTML = '<p>Error loading media files.</p>';
+            }
+        }
+
+        // Load media on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadMedia('images/', 'photo-gallery', 'image');
+            loadMedia('videos/', 'video-gallery', 'video');
+            loadMedia('audio/', 'audio-gallery', 'audio');
+        });
+    </script>
+
+
+</body></html>
